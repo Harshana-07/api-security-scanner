@@ -1,23 +1,22 @@
-const { createRemoteJWKSet, jwtVerify } = require("jose");
+const jwt = require("jsonwebtoken");
 
-const JWKS = createRemoteJWKSet(new URL(`${process.env.SUPABASE_URL}/auth/v1/keys`));
+function verifyToken(req, res, next) {
+  const authHeader = req.headers.authorization;
 
-async function getUserFromToken(req) {
-  const auth = req.headers.authorization;
-  if (!auth || !auth.startsWith("Bearer ")) return null;
+  if (!authHeader || !authHeader.startsWith("Bearer ")) {
+    return res.status(401).json({ error: "Unauthorized: No token provided" });
+  }
 
-  const token = auth.replace("Bearer ", "").trim();
+  const token = authHeader.split(" ")[1];
 
   try {
-    const { payload } = await jwtVerify(token, JWKS, {
-      issuer: `${process.env.SUPABASE_URL}/auth/v1`,
-    });
-
-    return payload.sub; // This is the user ID (UUID string)
+    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+    req.user = decoded; // should have { id, email }
+    next();
   } catch (err) {
     console.error("JWT verification failed:", err.message);
-    return null;
+    return res.status(401).json({ error: "Unauthorized: Invalid token" });
   }
 }
 
-module.exports = { getUserFromToken };
+module.exports = verifyToken;
