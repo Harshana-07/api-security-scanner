@@ -13,7 +13,7 @@ const transporter = nodemailer.createTransport({
 
 async function sendEmailReport(to, pdfPath, scannedUrl) {
   const mailOptions = {
-    from: `"API Security Scanner" <${process.env.SMTP_USER}>`,
+    from: `"API Security Scanner" <${process.env.EMAIL_FROM}>`,
     to,
     subject: `🔍 Scan Report for ${scannedUrl}`,
     text: `Attached is your security scan report for ${scannedUrl}.`,

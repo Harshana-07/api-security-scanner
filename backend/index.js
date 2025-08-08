@@ -88,6 +88,7 @@ app.post("/api/scan", verifyToken, async (req, res) => {
     res.json({
       ...scanResult,
       pdfUrl: `/api/report/${filename}`,
+      emailSent: !!userEmail,
     });
   } catch (err) {
     console.error(err);
